@@ -3,9 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SmartPark RFID - IoT Parking Management System</title>
+    <title>AnomalyWatch - SME Admin Dashboard</title>
     <link rel="stylesheet" href="src/styles.css">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
 <body>
     <div class="app">
@@ -14,20 +16,25 @@
             <div class="header-content">
                 <div class="header-left">
                     <div class="logo">
-                        <i class="fas fa-car"></i>
+                        <i class="fas fa-shield-alt"></i>
                     </div>
                     <div class="header-info">
-                        <h1>SmartPark RFID</h1>
-                        <p>IoT Parking Management System</p>
+                        <h1>AnomalyWatch</h1>
+                        <p>SME Anomaly Detection Dashboard</p>
                     </div>
                 </div>
                 <div class="header-right">
+                    <div class="notification-bell">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge" id="notification-count">3</span>
+                    </div>
                     <div class="time-display">
                         <p id="current-time"></p>
                         <p id="current-date"></p>
                     </div>
-                    <div class="user-avatar">
-                        <i class="fas fa-users"></i>
+                    <div class="user-profile">
+                        <img src="https://images.pexels.com/photos/220453/pexels-photo-220453.jpeg?auto=compress&cs=tinysrgb&w=40&h=40&fit=crop&crop=face" alt="Admin" class="user-avatar">
+                        <span class="user-name">Admin User</span>
                     </div>
                 </div>
             </div>
@@ -38,20 +45,24 @@
             <nav class="sidebar">
                 <div class="nav-items">
                     <button class="nav-item active" data-tab="dashboard">
-                        <i class="fas fa-chart-bar"></i>
+                        <i class="fas fa-chart-line"></i>
                         <span>Dashboard</span>
                     </button>
-                    <button class="nav-item" data-tab="parking">
-                        <i class="fas fa-car"></i>
-                        <span>Parking Grid</span>
+                    <button class="nav-item" data-tab="anomalies">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <span>Anomaly Detection</span>
                     </button>
-                    <button class="nav-item" data-tab="rfid">
-                        <i class="fas fa-credit-card"></i>
-                        <span>RFID Cards</span>
+                    <button class="nav-item" data-tab="data-upload">
+                        <i class="fas fa-upload"></i>
+                        <span>Data Upload</span>
                     </button>
-                    <button class="nav-item" data-tab="devices">
-                        <i class="fas fa-wifi"></i>
-                        <span>IoT Devices</span>
+                    <button class="nav-item" data-tab="users">
+                        <i class="fas fa-users"></i>
+                        <span>User Management</span>
+                    </button>
+                    <button class="nav-item" data-tab="reports">
+                        <i class="fas fa-file-alt"></i>
+                        <span>Reports</span>
                     </button>
                     <button class="nav-item" data-tab="settings">
                         <i class="fas fa-cog"></i>
@@ -64,189 +75,515 @@
             <main class="content">
                 <!-- Dashboard Tab -->
                 <div id="dashboard-tab" class="tab-content active">
+                    <div class="page-header">
+                        <h2>Dashboard Overview</h2>
+                        <div class="status-indicator">
+                            <div class="pulse-dot"></div>
+                            <span>System Active</span>
+                        </div>
+                    </div>
+
+                    <!-- Stats Grid -->
                     <div class="stats-grid">
-                        <div class="stat-card">
+                        <div class="stat-card critical">
                             <div class="stat-content">
                                 <div class="stat-info">
-                                    <p class="stat-label">Total Spaces</p>
-                                    <p class="stat-value" id="total-spaces">60</p>
+                                    <p class="stat-label">Critical Anomalies</p>
+                                    <p class="stat-value" id="critical-anomalies">12</p>
                                 </div>
-                                <i class="fas fa-car stat-icon blue"></i>
+                                <i class="fas fa-exclamation-circle stat-icon"></i>
+                            </div>
+                            <div class="stat-trend">
+                                <i class="fas fa-arrow-up"></i>
+                                <span>+15% from last week</span>
                             </div>
                         </div>
                         
-                        <div class="stat-card">
+                        <div class="stat-card warning">
                             <div class="stat-content">
                                 <div class="stat-info">
-                                    <p class="stat-label">Occupied</p>
-                                    <p class="stat-value" id="occupied-spaces">24</p>
+                                    <p class="stat-label">Warning Alerts</p>
+                                    <p class="stat-value" id="warning-alerts">28</p>
                                 </div>
-                                <i class="fas fa-chart-line stat-icon emerald"></i>
+                                <i class="fas fa-exclamation-triangle stat-icon"></i>
+                            </div>
+                            <div class="stat-trend">
+                                <i class="fas fa-arrow-down"></i>
+                                <span>-8% from last week</span>
                             </div>
                         </div>
                         
-                        <div class="stat-card">
+                        <div class="stat-card success">
                             <div class="stat-content">
                                 <div class="stat-info">
-                                    <p class="stat-label">Active Cards</p>
-                                    <p class="stat-value" id="active-cards">4</p>
+                                    <p class="stat-label">Systems Monitored</p>
+                                    <p class="stat-value" id="systems-monitored">156</p>
                                 </div>
-                                <i class="fas fa-credit-card stat-icon purple"></i>
+                                <i class="fas fa-server stat-icon"></i>
+                            </div>
+                            <div class="stat-trend">
+                                <i class="fas fa-arrow-up"></i>
+                                <span>+3 new systems</span>
                             </div>
                         </div>
                         
-                        <div class="stat-card">
+                        <div class="stat-card info">
                             <div class="stat-content">
                                 <div class="stat-info">
-                                    <p class="stat-label">Online Devices</p>
-                                    <p class="stat-value" id="online-devices">4/5</p>
+                                    <p class="stat-label">Active Users</p>
+                                    <p class="stat-value" id="active-users">24</p>
                                 </div>
-                                <i class="fas fa-wifi stat-icon green"></i>
+                                <i class="fas fa-users stat-icon"></i>
+                            </div>
+                            <div class="stat-trend">
+                                <i class="fas fa-minus"></i>
+                                <span>No change</span>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Occupancy Overview -->
+                    <!-- Charts Section -->
+                    <div class="charts-grid">
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <h3>Anomaly Trends (Last 30 Days)</h3>
+                                <div class="chart-controls">
+                                    <select class="chart-filter">
+                                        <option value="30">Last 30 Days</option>
+                                        <option value="7">Last 7 Days</option>
+                                        <option value="1">Today</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <canvas id="anomaly-trend-chart"></canvas>
+                        </div>
+
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <h3>Anomaly Distribution by Type</h3>
+                            </div>
+                            <canvas id="anomaly-type-chart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Recent Anomalies -->
                     <div class="card">
-                        <h3>Occupancy Overview</h3>
-                        <div class="occupancy-content">
-                            <div class="occupancy-info">
-                                <span>Current Occupancy</span>
-                                <span id="occupancy-rate">40.0%</span>
+                        <div class="card-header">
+                            <h3>Recent Critical Anomalies</h3>
+                            <button class="btn-secondary">View All</button>
+                        </div>
+                        <div id="recent-anomalies" class="anomaly-list">
+                            <!-- Populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Anomaly Detection Tab -->
+                <div id="anomalies-tab" class="tab-content">
+                    <div class="page-header">
+                        <h2>Anomaly Detection</h2>
+                        <div class="header-actions">
+                            <button class="btn-primary" id="refresh-anomalies">
+                                <i class="fas fa-sync-alt"></i>
+                                Refresh
+                            </button>
+                            <button class="btn-secondary" id="export-anomalies">
+                                <i class="fas fa-download"></i>
+                                Export
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Filters -->
+                    <div class="filters-bar">
+                        <div class="filter-group">
+                            <label>Severity:</label>
+                            <select id="severity-filter">
+                                <option value="all">All Levels</option>
+                                <option value="critical">Critical</option>
+                                <option value="warning">Warning</option>
+                                <option value="info">Info</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label>System:</label>
+                            <select id="system-filter">
+                                <option value="all">All Systems</option>
+                                <option value="production">Production Line</option>
+                                <option value="quality">Quality Control</option>
+                                <option value="inventory">Inventory</option>
+                                <option value="maintenance">Maintenance</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label>Date Range:</label>
+                            <input type="date" id="date-from" class="date-input">
+                            <span>to</span>
+                            <input type="date" id="date-to" class="date-input">
+                        </div>
+                        <button class="btn-primary" id="apply-filters">Apply Filters</button>
+                    </div>
+
+                    <!-- Anomaly Table -->
+                    <div class="table-container">
+                        <table class="anomaly-table">
+                            <thead>
+                                <tr>
+                                    <th>Timestamp</th>
+                                    <th>System</th>
+                                    <th>Type</th>
+                                    <th>Severity</th>
+                                    <th>Description</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="anomaly-table-body">
+                                <!-- Populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Data Upload Tab -->
+                <div id="data-upload-tab" class="tab-content">
+                    <div class="page-header">
+                        <h2>Data Upload</h2>
+                        <div class="upload-info">
+                            <i class="fas fa-info-circle"></i>
+                            <span>Upload CSV or Excel files to analyze anomaly data</span>
+                        </div>
+                    </div>
+
+                    <div class="upload-section">
+                        <div class="upload-card">
+                            <div class="upload-area" id="upload-area">
+                                <div class="upload-content">
+                                    <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                                    <h3>Drag & Drop Files Here</h3>
+                                    <p>or click to browse files</p>
+                                    <div class="supported-formats">
+                                        <span class="format-tag">.CSV</span>
+                                        <span class="format-tag">.XLSX</span>
+                                        <span class="format-tag">.XLS</span>
+                                    </div>
+                                </div>
+                                <input type="file" id="file-input" accept=".csv,.xlsx,.xls" multiple hidden>
+                            </div>
+                        </div>
+
+                        <!-- Upload Progress -->
+                        <div class="upload-progress" id="upload-progress" style="display: none;">
+                            <div class="progress-header">
+                                <h4>Uploading Files...</h4>
+                                <span class="progress-percentage">0%</span>
                             </div>
                             <div class="progress-bar">
-                                <div class="progress-fill" id="occupancy-progress"></div>
+                                <div class="progress-fill" id="progress-fill"></div>
                             </div>
-                            <div class="occupancy-stats">
-                                <div class="occupancy-stat">
-                                    <p>Available</p>
-                                    <p class="green" id="available-count">36</p>
-                                </div>
-                                <div class="occupancy-stat">
-                                    <p>Occupied</p>
-                                    <p class="red" id="occupied-count">24</p>
-                                </div>
-                                <div class="occupancy-stat">
-                                    <p>Total</p>
-                                    <p class="blue" id="total-count">60</p>
-                                </div>
+                        </div>
+
+                        <!-- File List -->
+                        <div class="file-list" id="file-list" style="display: none;">
+                            <h4>Uploaded Files</h4>
+                            <div id="uploaded-files">
+                                <!-- Populated by JavaScript -->
                             </div>
                         </div>
                     </div>
 
-                    <!-- Recent Activity -->
-                    <div class="card">
-                        <h3>Recent Activity</h3>
-                        <div id="recent-activity" class="activity-list">
-                            <!-- Activity items will be populated by JavaScript -->
+                    <!-- Data Preview -->
+                    <div class="data-preview" id="data-preview" style="display: none;">
+                        <div class="preview-header">
+                            <h3>Data Preview</h3>
+                            <div class="preview-actions">
+                                <button class="btn-primary" id="process-data">Process Data</button>
+                                <button class="btn-secondary" id="clear-data">Clear</button>
+                            </div>
+                        </div>
+                        <div class="preview-table-container">
+                            <table class="preview-table" id="preview-table">
+                                <!-- Populated by JavaScript -->
+                            </table>
                         </div>
                     </div>
                 </div>
 
-                <!-- Parking Grid Tab -->
-                <div id="parking-tab" class="tab-content">
-                    <div class="tab-header">
-                        <h2>Parking Grid</h2>
-                        <div class="legend">
-                            <div class="legend-item">
-                                <div class="legend-color available"></div>
-                                <span>Available</span>
-                            </div>
-                            <div class="legend-item">
-                                <div class="legend-color occupied"></div>
-                                <span>Occupied</span>
-                            </div>
+                <!-- User Management Tab -->
+                <div id="users-tab" class="tab-content">
+                    <div class="page-header">
+                        <h2>User Management</h2>
+                        <button class="btn-primary" id="add-user-btn">
+                            <i class="fas fa-plus"></i>
+                            Add New User
+                        </button>
+                    </div>
+
+                    <!-- User Stats -->
+                    <div class="user-stats">
+                        <div class="user-stat-card">
+                            <div class="stat-number">24</div>
+                            <div class="stat-label">Total Users</div>
+                        </div>
+                        <div class="user-stat-card">
+                            <div class="stat-number">18</div>
+                            <div class="stat-label">Active Users</div>
+                        </div>
+                        <div class="user-stat-card">
+                            <div class="stat-number">6</div>
+                            <div class="stat-label">Inactive Users</div>
+                        </div>
+                        <div class="user-stat-card">
+                            <div class="stat-number">3</div>
+                            <div class="stat-label">Admin Users</div>
                         </div>
                     </div>
 
-                    <!-- Level Tabs -->
-                    <div class="level-tabs">
-                        <button class="level-tab active" data-level="1">Ground Floor</button>
-                        <button class="level-tab" data-level="2">Level 1</button>
-                        <button class="level-tab" data-level="3">Level 2</button>
-                    </div>
-
-                    <!-- Parking Grid -->
-                    <div id="parking-grid" class="parking-grid">
-                        <!-- Grid will be populated by JavaScript -->
-                    </div>
-                </div>
-
-                <!-- RFID Cards Tab -->
-                <div id="rfid-tab" class="tab-content">
-                    <div class="tab-header">
-                        <h2>RFID Card Management</h2>
-                        <button class="btn-primary">Add New Card</button>
-                    </div>
-
-                    <div id="rfid-cards" class="cards-list">
-                        <!-- Cards will be populated by JavaScript -->
-                    </div>
-                </div>
-
-                <!-- IoT Devices Tab -->
-                <div id="devices-tab" class="tab-content">
-                    <div class="tab-header">
-                        <h2>IoT Device Status</h2>
-                        <div class="live-indicator">
-                            <div class="pulse-dot"></div>
-                            <span>Live Status</span>
+                    <!-- User Table -->
+                    <div class="table-container">
+                        <div class="table-header">
+                            <div class="search-bar">
+                                <i class="fas fa-search"></i>
+                                <input type="text" placeholder="Search users..." id="user-search">
+                            </div>
+                            <div class="table-filters">
+                                <select id="role-filter">
+                                    <option value="all">All Roles</option>
+                                    <option value="admin">Admin</option>
+                                    <option value="operator">Operator</option>
+                                    <option value="viewer">Viewer</option>
+                                </select>
+                                <select id="status-filter">
+                                    <option value="all">All Status</option>
+                                    <option value="active">Active</option>
+                                    <option value="inactive">Inactive</option>
+                                </select>
+                            </div>
                         </div>
+                        <table class="user-table">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Department</th>
+                                    <th>Last Login</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="user-table-body">
+                                <!-- Populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Reports Tab -->
+                <div id="reports-tab" class="tab-content">
+                    <div class="page-header">
+                        <h2>Reports & Analytics</h2>
+                        <button class="btn-primary" id="generate-report">
+                            <i class="fas fa-chart-bar"></i>
+                            Generate Report
+                        </button>
                     </div>
 
-                    <div id="iot-devices" class="devices-list">
-                        <!-- Devices will be populated by JavaScript -->
+                    <div class="reports-grid">
+                        <div class="report-card">
+                            <div class="report-header">
+                                <h3>Weekly Anomaly Summary</h3>
+                                <i class="fas fa-calendar-week"></i>
+                            </div>
+                            <div class="report-content">
+                                <p>Comprehensive weekly analysis of detected anomalies</p>
+                                <div class="report-stats">
+                                    <span>Last generated: 2 hours ago</span>
+                                </div>
+                            </div>
+                            <div class="report-actions">
+                                <button class="btn-secondary">Download PDF</button>
+                                <button class="btn-outline">View Details</button>
+                            </div>
+                        </div>
+
+                        <div class="report-card">
+                            <div class="report-header">
+                                <h3>System Performance Report</h3>
+                                <i class="fas fa-tachometer-alt"></i>
+                            </div>
+                            <div class="report-content">
+                                <p>Performance metrics and system health analysis</p>
+                                <div class="report-stats">
+                                    <span>Last generated: 1 day ago</span>
+                                </div>
+                            </div>
+                            <div class="report-actions">
+                                <button class="btn-secondary">Download PDF</button>
+                                <button class="btn-outline">View Details</button>
+                            </div>
+                        </div>
+
+                        <div class="report-card">
+                            <div class="report-header">
+                                <h3>User Activity Report</h3>
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="report-content">
+                                <p>User engagement and activity tracking report</p>
+                                <div class="report-stats">
+                                    <span>Last generated: 3 hours ago</span>
+                                </div>
+                            </div>
+                            <div class="report-actions">
+                                <button class="btn-secondary">Download PDF</button>
+                                <button class="btn-outline">View Details</button>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
                 <!-- Settings Tab -->
                 <div id="settings-tab" class="tab-content">
-                    <h2>System Settings</h2>
+                    <div class="page-header">
+                        <h2>System Settings</h2>
+                    </div>
                     
                     <div class="settings-grid">
-                        <div class="card">
-                            <h3>Parking Configuration</h3>
+                        <div class="settings-card">
+                            <h3>Anomaly Detection Settings</h3>
                             <div class="settings-form">
                                 <div class="form-group">
-                                    <label>Maximum Parking Duration (hours)</label>
-                                    <input type="number" value="24" class="form-input">
+                                    <label>Detection Sensitivity</label>
+                                    <select class="form-select">
+                                        <option value="low">Low</option>
+                                        <option value="medium" selected>Medium</option>
+                                        <option value="high">High</option>
+                                    </select>
                                 </div>
                                 <div class="form-group">
-                                    <label>Hourly Rate ($)</label>
-                                    <input type="number" value="5.00" step="0.25" class="form-input">
+                                    <label>Alert Threshold</label>
+                                    <input type="number" value="85" class="form-input" min="0" max="100">
+                                    <span class="input-suffix">%</span>
                                 </div>
-                                <div class="form-group">
-                                    <label>Grace Period (minutes)</label>
-                                    <input type="number" value="15" class="form-input">
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="card">
-                            <h3>RFID Configuration</h3>
-                            <div class="settings-form">
                                 <div class="form-group checkbox-group">
-                                    <label>Auto-block on insufficient balance</label>
+                                    <label>Real-time monitoring</label>
                                     <input type="checkbox" checked class="form-checkbox">
                                 </div>
+                            </div>
+                        </div>
+
+                        <div class="settings-card">
+                            <h3>Notification Settings</h3>
+                            <div class="settings-form">
+                                <div class="form-group checkbox-group">
+                                    <label>Email notifications</label>
+                                    <input type="checkbox" checked class="form-checkbox">
+                                </div>
+                                <div class="form-group checkbox-group">
+                                    <label>SMS alerts for critical anomalies</label>
+                                    <input type="checkbox" class="form-checkbox">
+                                </div>
                                 <div class="form-group">
-                                    <label>Minimum balance warning ($)</label>
-                                    <input type="number" value="10.00" step="0.25" class="form-input">
+                                    <label>Notification frequency</label>
+                                    <select class="form-select">
+                                        <option value="immediate">Immediate</option>
+                                        <option value="hourly" selected>Hourly</option>
+                                        <option value="daily">Daily</option>
+                                    </select>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="card">
+                        <div class="settings-card">
+                            <h3>Data Retention</h3>
+                            <div class="settings-form">
+                                <div class="form-group">
+                                    <label>Keep anomaly data for</label>
+                                    <select class="form-select">
+                                        <option value="30">30 days</option>
+                                        <option value="90" selected>90 days</option>
+                                        <option value="180">180 days</option>
+                                        <option value="365">1 year</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Auto-archive old data</label>
+                                    <input type="checkbox" checked class="form-checkbox">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="settings-card">
                             <h3>System Actions</h3>
                             <div class="action-buttons">
-                                <button class="btn-secondary">Export Data</button>
+                                <button class="btn-secondary">Export Configuration</button>
                                 <button class="btn-warning">System Backup</button>
-                                <button class="btn-danger">Reset System</button>
+                                <button class="btn-danger">Reset to Defaults</button>
                             </div>
                         </div>
                     </div>
                 </div>
             </main>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="user-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">Add New User</h3>
+                <button class="modal-close" id="close-modal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="user-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>First Name</label>
+                            <input type="text" id="first-name" class="form-input" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Last Name</label>
+                            <input type="text" id="last-name" class="form-input" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="email" class="form-input" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Role</label>
+                            <select id="role" class="form-select" required>
+                                <option value="">Select Role</option>
+                                <option value="admin">Admin</option>
+                                <option value="operator">Operator</option>
+                                <option value="viewer">Viewer</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Department</label>
+                            <select id="department" class="form-select" required>
+                                <option value="">Select Department</option>
+                                <option value="production">Production</option>
+                                <option value="quality">Quality Control</option>
+                                <option value="maintenance">Maintenance</option>
+                                <option value="management">Management</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone</label>
+                        <input type="tel" id="phone" class="form-input">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" id="cancel-btn">Cancel</button>
+                <button type="submit" class="btn-primary" id="save-user-btn">Save User</button>
+            </div>
         </div>
     </div>
 

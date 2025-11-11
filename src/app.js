@@ -1,10 +1,10 @@
-class ParkingSystem {
+class AnomalyDashboard {
     constructor() {
-        this.parkingSpaces = [];
-        this.rfidCards = [];
-        this.iotDevices = [];
         this.currentTab = 'dashboard';
-        this.currentLevel = 1;
+        this.anomalies = [];
+        this.users = [];
+        this.uploadedFiles = [];
+        this.charts = {};
         
         this.init();
     }
@@ -12,118 +12,129 @@ class ParkingSystem {
     init() {
         this.initializeData();
         this.setupEventListeners();
-        this.startRealTimeUpdates();
         this.updateTime();
         this.renderCurrentTab();
+        this.initializeCharts();
+        this.startRealTimeUpdates();
     }
 
     initializeData() {
-        // Initialize parking spaces
-        this.parkingSpaces = [];
-        for (let level = 1; level <= 3; level++) {
-            for (let i = 1; i <= 20; i++) {
-                const spaceNumber = (level - 1) * 20 + i;
-                const isOccupied = Math.random() > 0.6;
-                this.parkingSpaces.push({
-                    id: `space-${spaceNumber}`,
-                    number: spaceNumber,
-                    isOccupied,
-                    level,
-                    zone: level === 1 ? 'Ground' : level === 2 ? 'Level 1' : 'Level 2',
-                    ...(isOccupied && {
-                        rfidCard: `RFID-${Math.floor(Math.random() * 1000).toString().padStart(4, '0')}`,
-                        userInfo: {
-                            name: ['John Doe', 'Jane Smith', 'Mike Johnson', 'Sarah Wilson'][Math.floor(Math.random() * 4)],
-                            vehicle: ['BMW X5', 'Toyota Camry', 'Honda Civic', 'Ford F-150'][Math.floor(Math.random() * 4)],
-                            checkInTime: new Date(Date.now() - Math.random() * 3600000 * 5),
-                        },
-                    }),
-                });
+        // Initialize anomaly data
+        this.anomalies = [
+            {
+                id: 1,
+                timestamp: new Date(Date.now() - 300000),
+                system: 'Production Line A',
+                type: 'Temperature Spike',
+                severity: 'critical',
+                description: 'Temperature exceeded 85°C threshold',
+                status: 'pending',
+                assignedTo: 'John Smith'
+            },
+            {
+                id: 2,
+                timestamp: new Date(Date.now() - 600000),
+                system: 'Quality Control',
+                type: 'Defect Rate High',
+                severity: 'warning',
+                description: 'Defect rate increased to 12%',
+                status: 'investigating',
+                assignedTo: 'Sarah Johnson'
+            },
+            {
+                id: 3,
+                timestamp: new Date(Date.now() - 900000),
+                system: 'Inventory System',
+                type: 'Stock Level Low',
+                severity: 'warning',
+                description: 'Raw material stock below minimum threshold',
+                status: 'resolved',
+                assignedTo: 'Mike Davis'
+            },
+            {
+                id: 4,
+                timestamp: new Date(Date.now() - 1200000),
+                system: 'Maintenance',
+                type: 'Equipment Vibration',
+                severity: 'critical',
+                description: 'Abnormal vibration detected in Motor #3',
+                status: 'pending',
+                assignedTo: 'Lisa Wilson'
+            },
+            {
+                id: 5,
+                timestamp: new Date(Date.now() - 1800000),
+                system: 'Production Line B',
+                type: 'Speed Deviation',
+                severity: 'info',
+                description: 'Production speed 5% below target',
+                status: 'resolved',
+                assignedTo: 'Tom Brown'
             }
-        }
-
-        // Initialize RFID cards
-        this.rfidCards = [
-            {
-                id: '1',
-                cardNumber: 'RFID-0001',
-                userName: 'John Doe',
-                vehicle: 'BMW X5 - ABC123',
-                status: 'active',
-                balance: 125.50,
-                lastUsed: new Date(Date.now() - 1800000),
-            },
-            {
-                id: '2',
-                cardNumber: 'RFID-0002',
-                userName: 'Jane Smith',
-                vehicle: 'Toyota Camry - XYZ789',
-                status: 'active',
-                balance: 89.25,
-                lastUsed: new Date(Date.now() - 3600000),
-            },
-            {
-                id: '3',
-                cardNumber: 'RFID-0003',
-                userName: 'Mike Johnson',
-                vehicle: 'Honda Civic - DEF456',
-                status: 'blocked',
-                balance: 5.00,
-                lastUsed: new Date(Date.now() - 86400000),
-            },
-            {
-                id: '4',
-                cardNumber: 'RFID-0004',
-                userName: 'Sarah Wilson',
-                vehicle: 'Ford F-150 - GHI789',
-                status: 'active',
-                balance: 200.00,
-                lastUsed: new Date(Date.now() - 900000),
-            },
         ];
 
-        // Initialize IoT devices
-        this.iotDevices = [
+        // Initialize user data
+        this.users = [
             {
-                id: '1',
-                name: 'Entry Gate Reader',
-                type: 'rfid-reader',
-                status: 'online',
-                location: 'Main Entrance',
-                lastPing: new Date(Date.now() - 30000),
+                id: 1,
+                firstName: 'John',
+                lastName: 'Smith',
+                email: 'john.smith@company.com',
+                role: 'admin',
+                department: 'management',
+                phone: '+1-555-0101',
+                status: 'active',
+                lastLogin: new Date(Date.now() - 3600000),
+                avatar: 'https://images.pexels.com/photos/220453/pexels-photo-220453.jpeg?auto=compress&cs=tinysrgb&w=40&h=40&fit=crop&crop=face'
             },
             {
-                id: '2',
-                name: 'Exit Gate Reader',
-                type: 'rfid-reader',
-                status: 'online',
-                location: 'Main Exit',
-                lastPing: new Date(Date.now() - 45000),
+                id: 2,
+                firstName: 'Sarah',
+                lastName: 'Johnson',
+                email: 'sarah.johnson@company.com',
+                role: 'operator',
+                department: 'quality',
+                phone: '+1-555-0102',
+                status: 'active',
+                lastLogin: new Date(Date.now() - 1800000),
+                avatar: 'https://images.pexels.com/photos/415829/pexels-photo-415829.jpeg?auto=compress&cs=tinysrgb&w=40&h=40&fit=crop&crop=face'
             },
             {
-                id: '3',
-                name: 'Level 1 Sensors',
-                type: 'sensor',
-                status: 'online',
-                location: 'Ground Floor',
-                lastPing: new Date(Date.now() - 20000),
+                id: 3,
+                firstName: 'Mike',
+                lastName: 'Davis',
+                email: 'mike.davis@company.com',
+                role: 'operator',
+                department: 'production',
+                phone: '+1-555-0103',
+                status: 'active',
+                lastLogin: new Date(Date.now() - 7200000),
+                avatar: 'https://images.pexels.com/photos/614810/pexels-photo-614810.jpeg?auto=compress&cs=tinysrgb&w=40&h=40&fit=crop&crop=face'
             },
             {
-                id: '4',
-                name: 'Level 2 Sensors',
-                type: 'sensor',
-                status: 'offline',
-                location: 'Level 1',
-                lastPing: new Date(Date.now() - 300000),
+                id: 4,
+                firstName: 'Lisa',
+                lastName: 'Wilson',
+                email: 'lisa.wilson@company.com',
+                role: 'viewer',
+                department: 'maintenance',
+                phone: '+1-555-0104',
+                status: 'inactive',
+                lastLogin: new Date(Date.now() - 86400000),
+                avatar: 'https://images.pexels.com/photos/733872/pexels-photo-733872.jpeg?auto=compress&cs=tinysrgb&w=40&h=40&fit=crop&crop=face'
             },
             {
-                id: '5',
-                name: 'Entry Barrier',
-                type: 'barrier',
-                status: 'online',
-                location: 'Main Entrance',
-                lastPing: new Date(Date.now() - 15000),
-            },
+                id: 5,
+                firstName: 'Tom',
+                lastName: 'Brown',
+                email: 'tom.brown@company.com',
+                role: 'admin',
+                department: 'production',
+                phone: '+1-555-0105',
+                status: 'active',
+                lastLogin: new Date(Date.now() - 10800000),
+                avatar: 'https://images.pexels.com/photos/697509/pexels-photo-697509.jpeg?auto=compress&cs=tinysrgb&w=40&h=40&fit=crop&crop=face'
+            }
         ];
     }
 
@@ -137,32 +148,69 @@ class ParkingSystem {
             });
         });
 
-        // Level tabs
-        document.querySelectorAll('.level-tab').forEach(tab => {
-            tab.addEventListener('click', (e) => {
-                e.preventDefault();
-                const level = parseInt(e.currentTarget.dataset.level);
-                this.switchLevel(level);
-            });
+        // File upload
+        const uploadArea = document.getElementById('upload-area');
+        const fileInput = document.getElementById('file-input');
+
+        uploadArea.addEventListener('click', () => fileInput.click());
+        uploadArea.addEventListener('dragover', this.handleDragOver.bind(this));
+        uploadArea.addEventListener('dragleave', this.handleDragLeave.bind(this));
+        uploadArea.addEventListener('drop', this.handleDrop.bind(this));
+        fileInput.addEventListener('change', this.handleFileSelect.bind(this));
+
+        // User management
+        document.getElementById('add-user-btn').addEventListener('click', () => {
+            this.showUserModal();
         });
 
-        // Add New Card button
-        const addCardBtn = document.querySelector('.btn-primary');
-        if (addCardBtn) {
-            addCardBtn.addEventListener('click', (e) => {
-                e.preventDefault();
-                this.showAddCardModal();
-            });
-        }
-
-        // Settings form inputs
-        document.querySelectorAll('.form-input, .form-checkbox').forEach(input => {
-            input.addEventListener('change', (e) => {
-                this.saveSettings();
-            });
+        document.getElementById('close-modal').addEventListener('click', () => {
+            this.hideUserModal();
         });
 
-        // Action buttons
+        document.getElementById('cancel-btn').addEventListener('click', () => {
+            this.hideUserModal();
+        });
+
+        document.getElementById('save-user-btn').addEventListener('click', () => {
+            this.saveUser();
+        });
+
+        // Search and filters
+        document.getElementById('user-search').addEventListener('input', (e) => {
+            this.filterUsers(e.target.value);
+        });
+
+        document.getElementById('role-filter').addEventListener('change', () => {
+            this.applyUserFilters();
+        });
+
+        document.getElementById('status-filter').addEventListener('change', () => {
+            this.applyUserFilters();
+        });
+
+        // Anomaly filters
+        document.getElementById('apply-filters').addEventListener('click', () => {
+            this.applyAnomalyFilters();
+        });
+
+        document.getElementById('refresh-anomalies').addEventListener('click', () => {
+            this.refreshAnomalies();
+        });
+
+        document.getElementById('export-anomalies').addEventListener('click', () => {
+            this.exportAnomalies();
+        });
+
+        // Data processing
+        document.getElementById('process-data').addEventListener('click', () => {
+            this.processUploadedData();
+        });
+
+        document.getElementById('clear-data').addEventListener('click', () => {
+            this.clearUploadedData();
+        });
+
+        // Settings and actions
         document.querySelectorAll('.btn-secondary, .btn-warning, .btn-danger').forEach(btn => {
             btn.addEventListener('click', (e) => {
                 e.preventDefault();
@@ -192,178 +240,561 @@ class ParkingSystem {
         this.renderCurrentTab();
     }
 
-    switchLevel(level) {
-        this.currentLevel = level;
-        
-        // Update level tabs
-        document.querySelectorAll('.level-tab').forEach(tab => {
-            tab.classList.remove('active');
-            if (parseInt(tab.dataset.level) === level) {
-                tab.classList.add('active');
-            }
-        });
-
-        this.renderParkingGrid();
-    }
-
-    showAddCardModal() {
-        alert('Add New Card functionality would open a modal here');
-        // In a real application, this would open a modal form
-    }
-
-    saveSettings() {
-        console.log('Settings saved');
-        // In a real application, this would save to backend
-    }
-
-    handleActionButton(action) {
-        switch(action) {
-            case 'Export Data':
-                alert('Exporting data...');
-                break;
-            case 'System Backup':
-                alert('Creating system backup...');
-                break;
-            case 'Reset System':
-                if (confirm('Are you sure you want to reset the system?')) {
-                    alert('System reset initiated...');
-                }
-                break;
-        }
-    }
-
     renderCurrentTab() {
         switch (this.currentTab) {
             case 'dashboard':
                 this.renderDashboard();
                 break;
-            case 'parking':
-                this.renderParkingGrid();
+            case 'anomalies':
+                this.renderAnomalies();
                 break;
-            case 'rfid':
-                this.renderRFIDCards();
+            case 'data-upload':
+                // Upload tab is mostly static
                 break;
-            case 'devices':
-                this.renderIoTDevices();
+            case 'users':
+                this.renderUsers();
+                break;
+            case 'reports':
+                // Reports tab is mostly static
                 break;
             case 'settings':
-                // Settings are static HTML
+                // Settings tab is mostly static
                 break;
         }
     }
 
     renderDashboard() {
-        const occupiedSpaces = this.parkingSpaces.filter(space => space.isOccupied).length;
-        const totalSpaces = this.parkingSpaces.length;
-        const occupancyRate = totalSpaces > 0 ? (occupiedSpaces / totalSpaces) * 100 : 0;
-        const onlineDevices = this.iotDevices.filter(device => device.status === 'online').length;
-        const activeCards = this.rfidCards.filter(card => card.status === 'active').length;
-
         // Update stats
-        document.getElementById('total-spaces').textContent = totalSpaces;
-        document.getElementById('occupied-spaces').textContent = occupiedSpaces;
-        document.getElementById('active-cards').textContent = activeCards;
-        document.getElementById('online-devices').textContent = `${onlineDevices}/${this.iotDevices.length}`;
+        const criticalCount = this.anomalies.filter(a => a.severity === 'critical').length;
+        const warningCount = this.anomalies.filter(a => a.severity === 'warning').length;
+        const systemsCount = [...new Set(this.anomalies.map(a => a.system))].length;
+        const activeUsers = this.users.filter(u => u.status === 'active').length;
 
-        // Update occupancy
-        document.getElementById('occupancy-rate').textContent = `${occupancyRate.toFixed(1)}%`;
-        document.getElementById('occupancy-progress').style.width = `${occupancyRate}%`;
-        document.getElementById('available-count').textContent = totalSpaces - occupiedSpaces;
-        document.getElementById('occupied-count').textContent = occupiedSpaces;
-        document.getElementById('total-count').textContent = totalSpaces;
+        document.getElementById('critical-anomalies').textContent = criticalCount;
+        document.getElementById('warning-alerts').textContent = warningCount;
+        document.getElementById('systems-monitored').textContent = systemsCount;
+        document.getElementById('active-users').textContent = activeUsers;
 
-        // Update recent activity
-        const recentActivity = document.getElementById('recent-activity');
-        const occupiedWithInfo = this.parkingSpaces
-            .filter(space => space.isOccupied && space.userInfo)
+        // Update notification count
+        document.getElementById('notification-count').textContent = criticalCount;
+
+        // Render recent anomalies
+        const recentAnomalies = document.getElementById('recent-anomalies');
+        const criticalAnomalies = this.anomalies
+            .filter(a => a.severity === 'critical')
             .slice(0, 5);
 
-        recentActivity.innerHTML = occupiedWithInfo.map(space => `
-            <div class="activity-item">
-                <div class="activity-left">
-                    <div class="activity-dot"></div>
-                    <div class="activity-info">
-                        <h4>${space.userInfo.name}</h4>
-                        <p>Space ${space.number} • ${space.zone}</p>
+        recentAnomalies.innerHTML = criticalAnomalies.map(anomaly => `
+            <div class="anomaly-item">
+                <div class="anomaly-left">
+                    <div class="anomaly-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="anomaly-info">
+                        <h4>${anomaly.type}</h4>
+                        <p>${anomaly.system} • ${anomaly.description}</p>
                     </div>
                 </div>
-                <div class="activity-right">
-                    <p>Check-in</p>
-                    <p>${space.userInfo.checkInTime.toLocaleTimeString()}</p>
-                </div>
-            </div>
-        `).join('');
-    }
-
-    renderParkingGrid() {
-        const grid = document.getElementById('parking-grid');
-        const levelSpaces = this.parkingSpaces.filter(space => space.level === this.currentLevel);
-        
-        grid.innerHTML = levelSpaces.map(space => `
-            <div class="parking-space ${space.isOccupied ? 'occupied' : 'available'}" 
-                 title="${space.isOccupied ? `Occupied by ${space.userInfo?.name || 'Unknown'}` : 'Available'}">
-                ${space.number}
-            </div>
-        `).join('');
-    }
-
-    renderRFIDCards() {
-        const container = document.getElementById('rfid-cards');
-        
-        container.innerHTML = this.rfidCards.map(card => `
-            <div class="rfid-card">
-                <div class="rfid-card-content">
-                    <div class="rfid-card-left">
-                        <div class="rfid-card-icon ${card.status}">
-                            <i class="fas fa-credit-card"></i>
-                        </div>
-                        <div class="rfid-card-info">
-                            <h4>${card.userName}</h4>
-                            <p>${card.cardNumber}</p>
-                            <p>${card.vehicle}</p>
-                        </div>
+                <div class="anomaly-right">
+                    <div class="severity-badge ${anomaly.severity}">
+                        ${anomaly.severity.charAt(0).toUpperCase() + anomaly.severity.slice(1)}
                     </div>
-                    <div class="rfid-card-right">
-                        <div class="status-badge ${card.status}">
-                            ${card.status.charAt(0).toUpperCase() + card.status.slice(1)}
-                        </div>
-                        <p class="balance">$${card.balance.toFixed(2)}</p>
-                        <p class="last-used">
-                            Last used: ${card.lastUsed?.toLocaleDateString() || 'Never'}
-                        </p>
-                    </div>
+                    <p>${anomaly.timestamp.toLocaleTimeString()}</p>
                 </div>
             </div>
         `).join('');
     }
 
-    renderIoTDevices() {
-        const container = document.getElementById('iot-devices');
+    renderAnomalies() {
+        const tbody = document.getElementById('anomaly-table-body');
         
-        container.innerHTML = this.iotDevices.map(device => `
-            <div class="device-card">
-                <div class="device-content">
-                    <div class="device-left">
-                        <div class="device-icon ${device.status}">
-                            <i class="fas fa-${device.status === 'online' ? 'wifi' : 'wifi'}"></i>
-                        </div>
-                        <div class="device-info">
-                            <h4>${device.name}</h4>
-                            <p>${device.type.replace('-', ' ')}</p>
-                            <p>${device.location}</p>
+        tbody.innerHTML = this.anomalies.map(anomaly => `
+            <tr>
+                <td>${anomaly.timestamp.toLocaleString()}</td>
+                <td>${anomaly.system}</td>
+                <td>${anomaly.type}</td>
+                <td>
+                    <span class="severity-badge ${anomaly.severity}">
+                        ${anomaly.severity.charAt(0).toUpperCase() + anomaly.severity.slice(1)}
+                    </span>
+                </td>
+                <td>${anomaly.description}</td>
+                <td>
+                    <span class="status-badge ${anomaly.status}">
+                        ${anomaly.status.charAt(0).toUpperCase() + anomaly.status.slice(1)}
+                    </span>
+                </td>
+                <td>
+                    <button class="action-btn" onclick="anomalyDashboard.viewAnomaly(${anomaly.id})">View</button>
+                    <button class="action-btn" onclick="anomalyDashboard.editAnomaly(${anomaly.id})">Edit</button>
+                    <button class="action-btn danger" onclick="anomalyDashboard.deleteAnomaly(${anomaly.id})">Delete</button>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    renderUsers() {
+        const tbody = document.getElementById('user-table-body');
+        
+        tbody.innerHTML = this.users.map(user => `
+            <tr>
+                <td>
+                    <div style="display: flex; align-items: center; gap: 0.75rem;">
+                        <img src="${user.avatar}" alt="${user.firstName}" style="width: 2rem; height: 2rem; border-radius: 50%; object-fit: cover;">
+                        <div>
+                            <div style="font-weight: 600;">${user.firstName} ${user.lastName}</div>
                         </div>
                     </div>
-                    <div class="device-right">
-                        <div class="device-status ${device.status}">
-                            ${device.status.charAt(0).toUpperCase() + device.status.slice(1)}
-                        </div>
-                        <p class="last-ping">
-                            Last ping: ${Math.floor((Date.now() - device.lastPing.getTime()) / 1000)}s ago
-                        </p>
+                </td>
+                <td>${user.email}</td>
+                <td>
+                    <span class="status-badge ${user.role}">
+                        ${user.role.charAt(0).toUpperCase() + user.role.slice(1)}
+                    </span>
+                </td>
+                <td>${user.department.charAt(0).toUpperCase() + user.department.slice(1)}</td>
+                <td>${user.lastLogin.toLocaleString()}</td>
+                <td>
+                    <span class="status-badge ${user.status}">
+                        ${user.status.charAt(0).toUpperCase() + user.status.slice(1)}
+                    </span>
+                </td>
+                <td>
+                    <button class="action-btn" onclick="anomalyDashboard.editUser(${user.id})">Edit</button>
+                    <button class="action-btn danger" onclick="anomalyDashboard.deleteUser(${user.id})">Delete</button>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    // File Upload Handlers
+    handleDragOver(e) {
+        e.preventDefault();
+        e.currentTarget.classList.add('dragover');
+    }
+
+    handleDragLeave(e) {
+        e.preventDefault();
+        e.currentTarget.classList.remove('dragover');
+    }
+
+    handleDrop(e) {
+        e.preventDefault();
+        e.currentTarget.classList.remove('dragover');
+        const files = Array.from(e.dataTransfer.files);
+        this.processFiles(files);
+    }
+
+    handleFileSelect(e) {
+        const files = Array.from(e.target.files);
+        this.processFiles(files);
+    }
+
+    processFiles(files) {
+        const validFiles = files.filter(file => {
+            const extension = file.name.split('.').pop().toLowerCase();
+            return ['csv', 'xlsx', 'xls'].includes(extension);
+        });
+
+        if (validFiles.length === 0) {
+            alert('Please select valid CSV or Excel files.');
+            return;
+        }
+
+        this.showUploadProgress();
+        this.uploadFiles(validFiles);
+    }
+
+    showUploadProgress() {
+        document.getElementById('upload-progress').style.display = 'block';
+        
+        let progress = 0;
+        const interval = setInterval(() => {
+            progress += Math.random() * 15;
+            if (progress >= 100) {
+                progress = 100;
+                clearInterval(interval);
+                setTimeout(() => {
+                    document.getElementById('upload-progress').style.display = 'none';
+                    this.showFileList();
+                }, 500);
+            }
+            
+            document.getElementById('progress-fill').style.width = `${progress}%`;
+            document.querySelector('.progress-percentage').textContent = `${Math.round(progress)}%`;
+        }, 200);
+    }
+
+    uploadFiles(files) {
+        files.forEach(file => {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                this.uploadedFiles.push({
+                    name: file.name,
+                    size: file.size,
+                    type: file.type,
+                    data: e.target.result,
+                    uploadTime: new Date()
+                });
+                
+                if (this.uploadedFiles.length === files.length) {
+                    this.processUploadedFiles();
+                }
+            };
+            
+            if (file.name.endsWith('.csv')) {
+                reader.readAsText(file);
+            } else {
+                reader.readAsArrayBuffer(file);
+            }
+        });
+    }
+
+    showFileList() {
+        const fileList = document.getElementById('file-list');
+        const uploadedFiles = document.getElementById('uploaded-files');
+        
+        fileList.style.display = 'block';
+        
+        uploadedFiles.innerHTML = this.uploadedFiles.map(file => `
+            <div class="file-item">
+                <div class="file-info">
+                    <div class="file-icon">
+                        <i class="fas fa-file-${file.name.endsWith('.csv') ? 'csv' : 'excel'}"></i>
+                    </div>
+                    <div class="file-details">
+                        <h5>${file.name}</h5>
+                        <p>${(file.size / 1024).toFixed(1)} KB • Uploaded ${file.uploadTime.toLocaleTimeString()}</p>
                     </div>
                 </div>
+                <div class="file-status">Processed</div>
             </div>
         `).join('');
+    }
+
+    processUploadedFiles() {
+        // Simulate data processing and show preview
+        setTimeout(() => {
+            this.showDataPreview();
+        }, 1000);
+    }
+
+    showDataPreview() {
+        const preview = document.getElementById('data-preview');
+        const table = document.getElementById('preview-table');
+        
+        preview.style.display = 'block';
+        
+        // Sample data preview
+        const sampleData = [
+            ['Timestamp', 'System', 'Parameter', 'Value', 'Threshold', 'Status'],
+            ['2024-01-15 10:30:00', 'Production Line A', 'Temperature', '87.5', '85.0', 'Anomaly'],
+            ['2024-01-15 10:31:00', 'Production Line A', 'Temperature', '89.2', '85.0', 'Anomaly'],
+            ['2024-01-15 10:32:00', 'Quality Control', 'Defect Rate', '0.12', '0.10', 'Anomaly'],
+            ['2024-01-15 10:33:00', 'Inventory System', 'Stock Level', '45', '50', 'Warning'],
+            ['2024-01-15 10:34:00', 'Maintenance', 'Vibration', '8.5', '7.0', 'Anomaly']
+        ];
+        
+        table.innerHTML = `
+            <thead>
+                <tr>
+                    ${sampleData[0].map(header => `<th>${header}</th>`).join('')}
+                </tr>
+            </thead>
+            <tbody>
+                ${sampleData.slice(1).map(row => `
+                    <tr>
+                        ${row.map(cell => `<td>${cell}</td>`).join('')}
+                    </tr>
+                `).join('')}
+            </tbody>
+        `;
+    }
+
+    processUploadedData() {
+        alert('Data processing initiated. Anomalies will be analyzed and added to the system.');
+        this.clearUploadedData();
+    }
+
+    clearUploadedData() {
+        this.uploadedFiles = [];
+        document.getElementById('file-list').style.display = 'none';
+        document.getElementById('data-preview').style.display = 'none';
+        document.getElementById('file-input').value = '';
+    }
+
+    // User Management
+    showUserModal(userId = null) {
+        const modal = document.getElementById('user-modal');
+        const title = document.getElementById('modal-title');
+        
+        if (userId) {
+            const user = this.users.find(u => u.id === userId);
+            title.textContent = 'Edit User';
+            this.populateUserForm(user);
+        } else {
+            title.textContent = 'Add New User';
+            this.clearUserForm();
+        }
+        
+        modal.style.display = 'flex';
+    }
+
+    hideUserModal() {
+        document.getElementById('user-modal').style.display = 'none';
+    }
+
+    populateUserForm(user) {
+        document.getElementById('first-name').value = user.firstName;
+        document.getElementById('last-name').value = user.lastName;
+        document.getElementById('email').value = user.email;
+        document.getElementById('role').value = user.role;
+        document.getElementById('department').value = user.department;
+        document.getElementById('phone').value = user.phone;
+    }
+
+    clearUserForm() {
+        document.getElementById('first-name').value = '';
+        document.getElementById('last-name').value = '';
+        document.getElementById('email').value = '';
+        document.getElementById('role').value = '';
+        document.getElementById('department').value = '';
+        document.getElementById('phone').value = '';
+    }
+
+    saveUser() {
+        const formData = {
+            firstName: document.getElementById('first-name').value,
+            lastName: document.getElementById('last-name').value,
+            email: document.getElementById('email').value,
+            role: document.getElementById('role').value,
+            department: document.getElementById('department').value,
+            phone: document.getElementById('phone').value
+        };
+
+        // Validate form
+        if (!formData.firstName || !formData.lastName || !formData.email || !formData.role || !formData.department) {
+            alert('Please fill in all required fields.');
+            return;
+        }
+
+        // Add new user
+        const newUser = {
+            id: this.users.length + 1,
+            ...formData,
+            status: 'active',
+            lastLogin: new Date(),
+            avatar: 'https://images.pexels.com/photos/220453/pexels-photo-220453.jpeg?auto=compress&cs=tinysrgb&w=40&h=40&fit=crop&crop=face'
+        };
+
+        this.users.push(newUser);
+        this.hideUserModal();
+        this.renderUsers();
+        
+        alert('User added successfully!');
+    }
+
+    editUser(userId) {
+        this.showUserModal(userId);
+    }
+
+    deleteUser(userId) {
+        if (confirm('Are you sure you want to delete this user?')) {
+            this.users = this.users.filter(u => u.id !== userId);
+            this.renderUsers();
+            alert('User deleted successfully!');
+        }
+    }
+
+    filterUsers(searchTerm) {
+        // Implementation for user search filtering
+        console.log('Filtering users by:', searchTerm);
+    }
+
+    applyUserFilters() {
+        // Implementation for user role/status filtering
+        console.log('Applying user filters');
+    }
+
+    // Anomaly Management
+    viewAnomaly(anomalyId) {
+        const anomaly = this.anomalies.find(a => a.id === anomalyId);
+        alert(`Viewing anomaly: ${anomaly.type}\nSystem: ${anomaly.system}\nDescription: ${anomaly.description}`);
+    }
+
+    editAnomaly(anomalyId) {
+        alert('Edit anomaly functionality would open a modal here');
+    }
+
+    deleteAnomaly(anomalyId) {
+        if (confirm('Are you sure you want to delete this anomaly?')) {
+            this.anomalies = this.anomalies.filter(a => a.id !== anomalyId);
+            this.renderAnomalies();
+            this.renderDashboard();
+            alert('Anomaly deleted successfully!');
+        }
+    }
+
+    applyAnomalyFilters() {
+        console.log('Applying anomaly filters');
+    }
+
+    refreshAnomalies() {
+        // Simulate refreshing anomalies
+        alert('Refreshing anomaly data...');
+        setTimeout(() => {
+            this.renderAnomalies();
+            this.renderDashboard();
+        }, 1000);
+    }
+
+    exportAnomalies() {
+        // Create CSV content
+        const headers = ['Timestamp', 'System', 'Type', 'Severity', 'Description', 'Status', 'Assigned To'];
+        const csvContent = [
+            headers.join(','),
+            ...this.anomalies.map(anomaly => [
+                anomaly.timestamp.toISOString(),
+                anomaly.system,
+                anomaly.type,
+                anomaly.severity,
+                `"${anomaly.description}"`,
+                anomaly.status,
+                anomaly.assignedTo
+            ].join(','))
+        ].join('\n');
+
+        // Download CSV
+        const blob = new Blob([csvContent], { type: 'text/csv' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `anomalies_${new Date().toISOString().split('T')[0]}.csv`;
+        a.click();
+        window.URL.revokeObjectURL(url);
+    }
+
+    handleActionButton(action) {
+        switch(action) {
+            case 'Export Configuration':
+                alert('Exporting system configuration...');
+                break;
+            case 'System Backup':
+                alert('Creating system backup...');
+                break;
+            case 'Reset to Defaults':
+                if (confirm('Are you sure you want to reset all settings to defaults?')) {
+                    alert('System reset to defaults...');
+                }
+                break;
+            case 'Download PDF':
+                alert('Downloading PDF report...');
+                break;
+            case 'View Details':
+                alert('Opening detailed report view...');
+                break;
+            case 'Generate Report':
+                alert('Generating new report...');
+                break;
+            default:
+                console.log('Unknown action:', action);
+        }
+    }
+
+    initializeCharts() {
+        // Anomaly Trend Chart
+        const trendCtx = document.getElementById('anomaly-trend-chart');
+        if (trendCtx) {
+            this.charts.trend = new Chart(trendCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+                    datasets: [{
+                        label: 'Critical',
+                        data: [8, 12, 15, 12],
+                        borderColor: '#ef4444',
+                        backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                        tension: 0.4
+                    }, {
+                        label: 'Warning',
+                        data: [15, 22, 28, 25],
+                        borderColor: '#f59e0b',
+                        backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                        tension: 0.4
+                    }, {
+                        label: 'Info',
+                        data: [25, 30, 35, 32],
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#94a3b8'
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: {
+                                color: '#94a3b8'
+                            },
+                            grid: {
+                                color: '#334155'
+                            }
+                        },
+                        y: {
+                            ticks: {
+                                color: '#94a3b8'
+                            },
+                            grid: {
+                                color: '#334155'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Anomaly Type Chart
+        const typeCtx = document.getElementById('anomaly-type-chart');
+        if (typeCtx) {
+            this.charts.type = new Chart(typeCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Temperature', 'Quality', 'Inventory', 'Maintenance', 'Speed'],
+                    datasets: [{
+                        data: [30, 25, 20, 15, 10],
+                        backgroundColor: [
+                            '#ef4444',
+                            '#f59e0b',
+                            '#3b82f6',
+                            '#10b981',
+                            '#8b5cf6'
+                        ],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: '#94a3b8',
+                                padding: 20
+                            }
+                        }
+                    }
+                }
+            });
+        }
     }
 
     updateTime() {
@@ -378,48 +809,37 @@ class ParkingSystem {
     }
 
     startRealTimeUpdates() {
-        // Simulate real-time parking updates
+        // Simulate real-time anomaly updates
         setInterval(() => {
-            const randomIndex = Math.floor(Math.random() * this.parkingSpaces.length);
-            const space = this.parkingSpaces[randomIndex];
-            
-            if (Math.random() > 0.95) { // 5% chance of change
-                if (space.isOccupied) {
-                    // Vehicle leaves
-                    space.isOccupied = false;
-                    delete space.rfidCard;
-                    delete space.userInfo;
-                } else {
-                    // Vehicle arrives
-                    space.isOccupied = true;
-                    space.rfidCard = `RFID-${Math.floor(Math.random() * 1000).toString().padStart(4, '0')}`;
-                    space.userInfo = {
-                        name: ['Alex Brown', 'Emma Davis', 'Chris Lee', 'Lisa Anderson'][Math.floor(Math.random() * 4)],
-                        vehicle: ['Tesla Model 3', 'Audi A4', 'Mercedes C-Class', 'Nissan Altima'][Math.floor(Math.random() * 4)],
-                        checkInTime: new Date(),
-                    };
-                }
+            if (Math.random() > 0.95) { // 5% chance of new anomaly
+                const systems = ['Production Line A', 'Production Line B', 'Quality Control', 'Inventory System', 'Maintenance'];
+                const types = ['Temperature Spike', 'Speed Deviation', 'Quality Issue', 'Stock Alert', 'Equipment Fault'];
+                const severities = ['critical', 'warning', 'info'];
                 
-                this.renderCurrentTab();
-            }
-        }, 5000);
-
-        // Update device ping times
-        setInterval(() => {
-            this.iotDevices.forEach(device => {
-                if (device.status === 'online') {
-                    device.lastPing = new Date(Date.now() - Math.random() * 60000);
+                const newAnomaly = {
+                    id: this.anomalies.length + 1,
+                    timestamp: new Date(),
+                    system: systems[Math.floor(Math.random() * systems.length)],
+                    type: types[Math.floor(Math.random() * types.length)],
+                    severity: severities[Math.floor(Math.random() * severities.length)],
+                    description: 'Automatically detected anomaly',
+                    status: 'pending',
+                    assignedTo: 'System'
+                };
+                
+                this.anomalies.unshift(newAnomaly);
+                
+                if (this.currentTab === 'dashboard') {
+                    this.renderDashboard();
+                } else if (this.currentTab === 'anomalies') {
+                    this.renderAnomalies();
                 }
-            });
-            
-            if (this.currentTab === 'devices') {
-                this.renderIoTDevices();
             }
-        }, 10000);
+        }, 10000); // Check every 10 seconds
     }
 }
 
 // Initialize the application when DOM is loaded
 document.addEventListener('DOMContentLoaded', () => {
-    new ParkingSystem();
+    window.anomalyDashboard = new AnomalyDashboard();
 });
