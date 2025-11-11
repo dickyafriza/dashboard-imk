@@ -529,12 +529,12 @@ class AnomalyDashboard {
         
         // Sample data preview
         const sampleData = [
-            ['Timestamp', 'System', 'Parameter', 'Value', 'Threshold', 'Status'],
-            ['2024-01-15 10:30:00', 'Production Line A', 'Temperature', '87.5', '85.0', 'Anomaly'],
-            ['2024-01-15 10:31:00', 'Production Line A', 'Temperature', '89.2', '85.0', 'Anomaly'],
-            ['2024-01-15 10:32:00', 'Quality Control', 'Defect Rate', '0.12', '0.10', 'Anomaly'],
-            ['2024-01-15 10:33:00', 'Inventory System', 'Stock Level', '45', '50', 'Warning'],
-            ['2024-01-15 10:34:00', 'Maintenance', 'Vibration', '8.5', '7.0', 'Anomaly']
+            ['Waktu', 'Usaha', 'Parameter', 'Nilai', 'Batas', 'Status'],
+            ['2024-11-11 10:30:00', 'Toko Kue Sari', 'Suhu Oven', '205°C', '200°C', 'Anomali'],
+            ['2024-11-11 10:31:00', 'Kerajinan Batik Maju', 'Kualitas Warna', '7.2', '8.0', 'Warning'],
+            ['2024-11-11 10:32:00', 'Warung Kopi Lestari', 'Stok Kopi', '12 kg', '15 kg', 'Warning'],
+            ['2024-11-11 10:33:00', 'Pengrajin Anyaman', 'Kelembaban', '85%', '70%', 'Anomali'],
+            ['2024-11-11 10:34:00', 'Studio Video Kreatif', 'Suhu Peralatan', '68°C', '60°C', 'Anomali']
         ];
         
         table.innerHTML = `
