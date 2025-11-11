@@ -23,53 +23,83 @@ class AnomalyDashboard {
         this.anomalies = [
             {
                 id: 1,
-                timestamp: new Date(Date.now() - 300000),
-                system: 'Production Line A',
-                type: 'Temperature Spike',
+                timestamp: new Date(Date.now() - 180000),
+                system: 'Toko Kue Sari',
+                type: 'Suhu Oven Berlebih',
                 severity: 'critical',
-                description: 'Temperature exceeded 85°C threshold',
+                description: 'Suhu oven melebihi 200°C, berisiko merusak kualitas kue',
                 status: 'pending',
-                assignedTo: 'John Smith'
+                assignedTo: 'Ibu Rina'
             },
             {
                 id: 2,
-                timestamp: new Date(Date.now() - 600000),
-                system: 'Quality Control',
-                type: 'Defect Rate High',
+                timestamp: new Date(Date.now() - 420000),
+                system: 'Kerajinan Batik Maju',
+                type: 'Kualitas Pewarna Menurun',
                 severity: 'warning',
-                description: 'Defect rate increased to 12%',
+                description: 'Kualitas warna batik tidak konsisten, perlu pengecekan bahan pewarna',
                 status: 'investigating',
-                assignedTo: 'Sarah Johnson'
+                assignedTo: 'Pak Joko'
             },
             {
                 id: 3,
-                timestamp: new Date(Date.now() - 900000),
-                system: 'Inventory System',
-                type: 'Stock Level Low',
+                timestamp: new Date(Date.now() - 720000),
+                system: 'Warung Kopi Lestari',
+                type: 'Stok Bahan Baku Menipis',
                 severity: 'warning',
-                description: 'Raw material stock below minimum threshold',
+                description: 'Stok kopi arabika dan gula pasir di bawah batas minimum',
                 status: 'resolved',
-                assignedTo: 'Mike Davis'
+                assignedTo: 'Ani'
             },
             {
                 id: 4,
-                timestamp: new Date(Date.now() - 1200000),
-                system: 'Maintenance',
-                type: 'Equipment Vibration',
+                timestamp: new Date(Date.now() - 960000),
+                system: 'Pengrajin Anyaman',
+                type: 'Kelembaban Ruang Tinggi',
                 severity: 'critical',
-                description: 'Abnormal vibration detected in Motor #3',
+                description: 'Kelembaban ruang penyimpanan 85%, berisiko merusak bahan anyaman',
                 status: 'pending',
-                assignedTo: 'Lisa Wilson'
+                assignedTo: 'Slamet'
             },
             {
                 id: 5,
-                timestamp: new Date(Date.now() - 1800000),
-                system: 'Production Line B',
-                type: 'Speed Deviation',
+                timestamp: new Date(Date.now() - 1440000),
+                system: 'Pabrik Roti Sejahtera',
+                type: 'Produktivitas Menurun',
                 severity: 'info',
-                description: 'Production speed 5% below target',
+                description: 'Produksi roti harian turun 15% dari target normal',
                 status: 'resolved',
-                assignedTo: 'Tom Brown'
+                assignedTo: 'Dewi'
+            },
+            {
+                id: 6,
+                timestamp: new Date(Date.now() - 1800000),
+                system: 'Studio Video Kreatif',
+                type: 'Peralatan Overheating',
+                severity: 'warning',
+                description: 'Kamera dan lighting mengalami overheating setelah 4 jam operasi',
+                status: 'investigating',
+                assignedTo: 'Agus'
+            },
+            {
+                id: 7,
+                timestamp: new Date(Date.now() - 2100000),
+                system: 'Toko Kue Sari',
+                type: 'Konsumsi Listrik Tinggi',
+                severity: 'warning',
+                description: 'Penggunaan listrik naik 25% dari bulan sebelumnya',
+                status: 'pending',
+                assignedTo: 'Ibu Rina'
+            },
+            {
+                id: 8,
+                timestamp: new Date(Date.now() - 2700000),
+                system: 'Warung Kopi Lestari',
+                type: 'Mesin Espresso Error',
+                severity: 'critical',
+                description: 'Mesin espresso menunjukkan error code E02, tidak dapat beroperasi',
+                status: 'resolved',
+                assignedTo: 'Ani'
             }
         ];
 
@@ -77,63 +107,75 @@ class AnomalyDashboard {
         this.users = [
             {
                 id: 1,
-                firstName: 'John',
-                lastName: 'Smith',
-                email: 'john.smith@company.com',
+                firstName: 'Rina',
+                lastName: 'Sari',
+                email: 'rina.sari@tokokue.com',
                 role: 'admin',
-                department: 'management',
-                phone: '+1-555-0101',
+                department: 'kuliner',
+                phone: '+62-812-3456-7890',
                 status: 'active',
                 lastLogin: new Date(Date.now() - 3600000),
                 avatar: 'https://images.pexels.com/photos/220453/pexels-photo-220453.jpeg?auto=compress&cs=tinysrgb&w=40&h=40&fit=crop&crop=face'
             },
             {
                 id: 2,
-                firstName: 'Sarah',
-                lastName: 'Johnson',
-                email: 'sarah.johnson@company.com',
+                firstName: 'Joko',
+                lastName: 'Widodo',
+                email: 'joko@batikmaju.com',
                 role: 'operator',
-                department: 'quality',
-                phone: '+1-555-0102',
+                department: 'kerajinan',
+                phone: '+62-813-2345-6789',
                 status: 'active',
                 lastLogin: new Date(Date.now() - 1800000),
-                avatar: 'https://images.pexels.com/photos/415829/pexels-photo-415829.jpeg?auto=compress&cs=tinysrgb&w=40&h=40&fit=crop&crop=face'
-            },
-            {
-                id: 3,
-                firstName: 'Mike',
-                lastName: 'Davis',
-                email: 'mike.davis@company.com',
-                role: 'operator',
-                department: 'production',
-                phone: '+1-555-0103',
-                status: 'active',
-                lastLogin: new Date(Date.now() - 7200000),
                 avatar: 'https://images.pexels.com/photos/614810/pexels-photo-614810.jpeg?auto=compress&cs=tinysrgb&w=40&h=40&fit=crop&crop=face'
             },
             {
-                id: 4,
-                firstName: 'Lisa',
-                lastName: 'Wilson',
-                email: 'lisa.wilson@company.com',
-                role: 'viewer',
-                department: 'maintenance',
-                phone: '+1-555-0104',
-                status: 'inactive',
-                lastLogin: new Date(Date.now() - 86400000),
+                id: 3,
+                firstName: 'Ani',
+                lastName: 'Lestari',
+                email: 'ani@warungkopi.com',
+                role: 'operator',
+                department: 'kuliner',
+                phone: '+62-814-3456-7890',
+                status: 'active',
+                lastLogin: new Date(Date.now() - 7200000),
                 avatar: 'https://images.pexels.com/photos/733872/pexels-photo-733872.jpeg?auto=compress&cs=tinysrgb&w=40&h=40&fit=crop&crop=face'
             },
             {
+                id: 4,
+                firstName: 'Slamet',
+                lastName: 'Riyadi',
+                email: 'slamet@anyaman.com',
+                role: 'viewer',
+                department: 'kerajinan',
+                phone: '+62-815-4567-8901',
+                status: 'inactive',
+                lastLogin: new Date(Date.now() - 86400000),
+                avatar: 'https://images.pexels.com/photos/697509/pexels-photo-697509.jpeg?auto=compress&cs=tinysrgb&w=40&h=40&fit=crop&crop=face'
+            },
+            {
                 id: 5,
-                firstName: 'Tom',
-                lastName: 'Brown',
-                email: 'tom.brown@company.com',
+                firstName: 'Dewi',
+                lastName: 'Sartika',
+                email: 'dewi@rotisejahtera.com',
                 role: 'admin',
-                department: 'production',
-                phone: '+1-555-0105',
+                department: 'industri',
+                phone: '+62-816-5678-9012',
                 status: 'active',
                 lastLogin: new Date(Date.now() - 10800000),
-                avatar: 'https://images.pexels.com/photos/697509/pexels-photo-697509.jpeg?auto=compress&cs=tinysrgb&w=40&h=40&fit=crop&crop=face'
+                avatar: 'https://images.pexels.com/photos/220453/pexels-photo-220453.jpeg?auto=compress&cs=tinysrgb&w=40&h=40&fit=crop&crop=face'
+            },
+            {
+                id: 6,
+                firstName: 'Agus',
+                lastName: 'Santoso',
+                email: 'agus@studiokreatif.com',
+                role: 'operator',
+                department: 'jasa',
+                phone: '+62-817-6789-0123',
+                status: 'active',
+                lastLogin: new Date(Date.now() - 14400000),
+                avatar: 'https://images.pexels.com/photos/91227/pexels-photo-91227.jpeg?auto=compress&cs=tinysrgb&w=40&h=40&fit=crop&crop=face'
             }
         ];
     }
