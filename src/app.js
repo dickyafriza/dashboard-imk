@@ -1,5 +1,6 @@
 class AnomalyDashboard {
     constructor() {
+        this.currentUser = this.loadCurrentUser();
         this.currentTab = 'dashboard';
         this.anomalies = [];
         this.users = [];
@@ -10,12 +11,54 @@ class AnomalyDashboard {
     }
 
     init() {
+        // Check authentication
+        if (!this.checkAuth()) {
+            return;
+        }
+        
         this.initializeData();
         this.setupEventListeners();
         this.updateTime();
         this.renderCurrentTab();
         this.initializeCharts();
         this.startRealTimeUpdates();
+    }
+
+    checkAuth() {
+        if (!this.currentUser) {
+            window.location.href = 'login.html';
+            return false;
+        }
+        
+        // Update user info in header
+        this.updateUserInfo();
+        return true;
+    }
+
+    loadCurrentUser() {
+        const localUser = localStorage.getItem('currentUser');
+        const sessionUser = sessionStorage.getItem('currentUser');
+        
+        if (localUser) {
+            return JSON.parse(localUser);
+        } else if (sessionUser) {
+            return JSON.parse(sessionUser);
+        }
+        
+        return null;
+    }
+
+    updateUserInfo() {
+        const userNameElement = document.querySelector('.user-name');
+        const userAvatarElement = document.querySelector('.user-avatar');
+        
+        if (userNameElement && this.currentUser) {
+            userNameElement.textContent = `${this.currentUser.firstName} ${this.currentUser.lastName}`;
+        }
+        
+        if (userAvatarElement && this.currentUser.avatar) {
+            userAvatarElement.src = this.currentUser.avatar;
+        }
     }
 
     initializeData() {
@@ -252,6 +295,22 @@ class AnomalyDashboard {
             this.clearUploadedData();
         });
 
+        // User menu
+        document.getElementById('user-menu-btn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            this.toggleUserMenu();
+        });
+
+        document.getElementById('logout-btn').addEventListener('click', (e) => {
+            e.preventDefault();
+            this.logout();
+        });
+
+        // Close user menu when clicking outside
+        document.addEventListener('click', () => {
+            this.closeUserMenu();
+        });
+
         // Settings and actions
         document.querySelectorAll('.btn-secondary, .btn-warning, .btn-danger').forEach(btn => {
             btn.addEventListener('click', (e) => {
@@ -260,6 +319,25 @@ class AnomalyDashboard {
                 this.handleActionButton(action);
             });
         });
+    }
+
+    toggleUserMenu() {
+        const menu = document.getElementById('user-menu');
+        menu.classList.toggle('show');
+    }
+
+    closeUserMenu() {
+        const menu = document.getElementById('user-menu');
+        menu.classList.remove('show');
+    }
+
+    logout() {
+        // Clear user data
+        localStorage.removeItem('currentUser');
+        sessionStorage.removeItem('currentUser');
+        
+        // Redirect to login
+        window.location.href = 'login.html';
     }
 
     switchTab(tabId) {

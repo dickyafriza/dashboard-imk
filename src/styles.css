@@ -123,10 +123,11 @@ body {
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    padding: 0.5rem;
+    padding: 0.5rem 0.5rem 0.5rem 1rem;
     border-radius: 0.5rem;
     cursor: pointer;
     transition: background-color 0.2s ease;
+    position: relative;
 }
 
 .user-profile:hover {
@@ -145,6 +146,78 @@ body {
     color: #ffffff;
     font-weight: 500;
     font-size: 0.875rem;
+}
+
+.user-dropdown {
+    position: relative;
+}
+
+.user-menu-btn {
+    background: none;
+    border: none;
+    color: #94a3b8;
+    cursor: pointer;
+    padding: 0.25rem;
+    border-radius: 0.25rem;
+    transition: all 0.2s ease;
+    margin-left: 0.5rem;
+}
+
+.user-menu-btn:hover {
+    color: #ffffff;
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.user-menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+    border: 1px solid #334155;
+    border-radius: 0.75rem;
+    padding: 0.5rem;
+    min-width: 180px;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.25);
+    z-index: 1000;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: all 0.3s ease;
+    margin-top: 0.5rem;
+}
+
+.user-menu.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.menu-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    color: #94a3b8;
+    text-decoration: none;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    transition: all 0.2s ease;
+}
+
+.menu-item:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+}
+
+.menu-item i {
+    width: 1rem;
+    font-size: 0.875rem;
+}
+
+.menu-divider {
+    height: 1px;
+    background-color: #334155;
+    margin: 0.5rem 0;
 }
 
 /* Main Layout */
